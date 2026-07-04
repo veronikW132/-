@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Подсчет гостей в кафе</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", "Roboto", "Arial", sans-serif;
+        background: #f0e8e0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 35px 20px;
+      }
+
+      .wrapper {
+        max-width: 920px;
+        width: 100%;
+        background: #faf6f2;
+        border-radius: 24px;
+        padding: 35px 40px 45px;
+        box-shadow: 0 8px 30px rgba(120, 85, 60, 0.1);
+        border: 1px solid #e6d9ce;
+      }
+
+      .header {
+        margin-bottom: 6px;
+        border-bottom: 2px solid #e4d5c8;
+        padding-bottom: 18px;
+      }
+
+      .header h1 {
+        font-size: 26px;
+        font-weight: 500;
+        color: #6b4c3b;
+        letter-spacing: -0.2px;
+      }
+
+      .header h1 span {
+        font-weight: 300;
+        color: #a0806e;
+      }
+
+      .subtitle {
+        color: #a48d7e;
+        font-size: 14px;
+        margin-top: 4px;
+        padding-left: 2px;
+      }
+
+      .upload-card {
+        background: #f5ede6;
+        border-radius: 16px;
+        padding: 28px 26px;
+        border: 1px dashed #d5c4b7;
+        margin-top: 20px;
+      }
+
+      .upload-card:hover {
+        border-color: #bfab9b;
+        background: #f2e8df;
+      }
+
+      .upload-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .file-input-wrapper {
+        flex: 1;
+        min-width: 200px;
+      }
+
+      .file-input-wrapper input[type="file"] {
+        display: block;
+        width: 100%;
+        padding: 11px 14px;
+        font-size: 14px;
+        color: #5a3f32;
+        background: #ffffff;
+        border: 1px solid #d9c9bc;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: border 0.3s;
+      }
+
+      .file-input-wrapper input[type="file"]:hover {
+        border-color: #b8a090;
+      }
+
+      .file-input-wrapper input[type="file"]::file-selector-button {
+        background: #dac9bc;
+        color: #4d3428;
+        border: none;
+        padding: 7px 18px;
+        border-radius: 7px;
+        font-weight: 500;
+        cursor: pointer;
+        margin-right: 14px;
+        font-size: 13px;
+      }
+
+      .file-input-wrapper input[type="file"]::file-selector-button:hover {
+        background: #cdb9ab;
+      }
+
+      .btn-process {
+        background: #b8957e;
+        color: #ffffff;
+        border: none;
+        padding: 12px 32px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        letter-spacing: 0.2px;
+        box-shadow: 0 3px 10px rgba(184, 149, 126, 0.25);
+      }
+
+      .btn-process:hover {
+        background: #a47c65;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 16px rgba(164, 124, 101, 0.3);
+      }
+
+      .btn-process:active {
+        transform: translateY(0);
+      }
+
+      .btn-process:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .result-area {
+        margin-top: 28px;
+        padding: 24px 26px 18px;
+        background: #f5ede6;
+        border-radius: 16px;
+        display: none;
+        border: 1px solid #e0d1c4;
+      }
+
+      .result-area.visible {
+        display: block;
+      }
+
+      .stats-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+        padding: 10px 18px;
+        background: #faf6f2;
+        border-radius: 10px;
+        border-left: 4px solid #b8957e;
+      }
+
+      .stats-box .count {
+        font-size: 26px;
+        font-weight: 600;
+        color: #4d3428;
+      }
+
+      .stats-box .count span {
+        color: #b8957e;
+        font-size: 30px;
+      }
+
+      .stats-box .timestamp {
+        font-size: 13px;
+        color: #a48d7e;
+      }
+
+      .image-container {
+        text-align: center;
+        background: #faf6f2;
+        border-radius: 12px;
+        padding: 10px;
+        border: 1px solid #e0d1c4;
+      }
+
+      .image-container img {
+        max-width: 100%;
+        max-height: 500px;
+        border-radius: 8px;
+        display: block;
+        margin: 0 auto;
+        box-shadow: 0 3px 12px rgba(120, 85, 60, 0.06);
+      }
+
+      .image-container .placeholder-text {
+        color: #b8a090;
+        font-size: 14px;
+        padding: 30px 0;
+      }
+
+      .history-section {
+        margin-top: 38px;
+        padding-top: 22px;
+        border-top: 2px solid #e4d5c8;
+      }
+
+      .history-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .history-header h3 {
+        font-size: 18px;
+        font-weight: 500;
+        color: #6b4c3b;
+      }
+
+      .btn-history {
+        background: #e4d5c8;
+        color: #5a3f32;
+        border: none;
+        padding: 8px 22px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .btn-history:hover {
+        background: #dac9bc;
+      }
+
+      .history-list {
+        background: #f5ede6;
+        border-radius: 12px;
+        padding: 4px 6px;
+        max-height: 210px;
+        overflow-y: auto;
+      }
+
+      .history-list ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .history-list li {
+        padding: 11px 16px;
+        border-bottom: 1px solid #e0d1c4;
+        color: #5a3f32;
+        font-size: 14px;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .history-list li:last-child {
+        border-bottom: none;
+      }
+
+      .history-list .empty {
+        color: #b8a090;
+        text-align: center;
+        padding: 18px;
+        font-style: italic;
+      }
+
+      .history-list .badge {
+        background: #dac9bc;
+        padding: 2px 14px;
+        border-radius: 18px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #4d3428;
+      }
+
+      .history-list .filename {
+        color: #6b4c3b;
+        font-weight: 450;
+      }
+
+      .footer {
+        margin-top: 28px;
+        text-align: center;
+        font-size: 13px;
+        color: #bfada0;
+        border-top: 1px solid #e4d5c8;
+        padding-top: 18px;
+      }
+
+      @media (max-width: 640px) {
+        .wrapper {
+          padding: 20px 14px 28px;
+        }
+
+        .header h1 {
+          font-size: 20px;
+        }
+
+        .upload-card {
+          padding: 18px 14px;
+        }
+
+        .upload-row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .btn-process {
+          width: 100%;
+          text-align: center;
+          padding: 12px;
+        }
+
+        .stats-box {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .stats-box .count {
+          font-size: 22px;
+        }
+
+        .history-header {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .btn-history {
+          width: 100%;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper">
+      <div class="header">
+        <h1>Подсчёт гостей <span>в кафе</span></h1>
+        <p class="subtitle">
+          Загрузите фотографию столика, система определит количество людей
+        </p>
+      </div>
+
+      <div class="upload-card">
+        <div class="upload-row">
+          <div class="file-input-wrapper">
+            <input type="file" id="imageInput" accept="image/*" />
+          </div>
+          <button class="btn-process" id="processBtn" onclick="processImage()">
+            Распознать
+          </button>
+        </div>
+      </div>
+
+      <div class="result-area" id="resultArea">
+        <div class="stats-box">
+          <div class="count">Гостей: <span id="countValue">0</span></div>
+          <div class="timestamp" id="timestamp"></div>
+        </div>
+        <div class="image-container">
+          <img id="resultImage" src="" alt="Результат обработки" />
+          <div class="placeholder-text" id="placeholderText">
+            Результат обработки появится здесь
+          </div>
+        </div>
+      </div>
+
+      <div class="history-section">
+        <div class="history-header">
+          <h3>История запросов</h3>
+          <button class="btn-history" onclick="loadHistory()">
+            Показать историю
+          </button>
+        </div>
+        <div class="history-list" id="historyList">
+          <div class="empty">Нажмите «Показать историю»</div>
+        </div>
+      </div>
+
+      <div class="footer">Faster R-CNN · Подсчёт гостей за столом</div>
+    </div>
+
+    <script>
+      async function processImage() {
+        const fileInput = document.getElementById("imageInput");
+        const file = fileInput.files[0];
+        const btn = document.getElementById("processBtn");
+        const resultArea = document.getElementById("resultArea");
+        const countSpan = document.getElementById("countValue");
+        const img = document.getElementById("resultImage");
+        const placeholder = document.getElementById("placeholderText");
+        const timestampEl = document.getElementById("timestamp");
+
+        if (!file) {
+          alert("Пожалуйста, выберите изображение");
+          return;
+        }
+
+        resultArea.classList.add("visible");
+        placeholder.style.display = "block";
+        img.style.display = "none";
+        countSpan.textContent = "...";
+        btn.disabled = true;
+        btn.textContent = "Обработка...";
+
+        const formData = new FormData();
+        formData.append("image", file);
+
+        try {
+          const response = await fetch("/process", {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!response.ok) {
+            const err = await response.json();
+            throw new Error(err.error || "Ошибка сервера");
+          }
+
+          const data = await response.json();
+
+          countSpan.textContent = data.count;
+          placeholder.style.display = "none";
+          img.style.display = "block";
+          img.src = data.result_image + "?" + new Date().getTime();
+
+          const dt = new Date(data.timestamp);
+          timestampEl.textContent = dt.toLocaleString("ru-RU", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+        } catch (error) {
+          alert("Ошибка: " + error.message);
+          countSpan.textContent = "0";
+          placeholder.style.display = "block";
+          placeholder.textContent = "Ошибка обработки";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Распознать";
+        }
+      }
+
+      async function loadHistory() {
+        const listContainer = document.getElementById("historyList");
+
+        try {
+          const response = await fetch("/history");
+          if (!response.ok) throw new Error("Не удалось загрузить историю");
+          const history = await response.json();
+
+          if (!history || history.length === 0) {
+            listContainer.innerHTML =
+              '<div class="empty">История запросов пуста</div>';
+            return;
+          }
+
+          let html = "<ul>";
+          history.forEach((item) => {
+            const dt = new Date(item.timestamp);
+            const timeStr = dt.toLocaleString("ru-RU", {
+              day: "2-digit",
+              month: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            html += `
+                        <li>
+                            <span class="filename">${item.filename}</span>
+                            <span>
+                                <span class="badge">${item.guest_count} гостей</span>
+                                <span style="color:#a48d7e; font-size:12px; margin-left:10px;">${timeStr}</span>
+                            </span>
+                        </li>
+                    `;
+          });
+          html += "</ul>";
+          listContainer.innerHTML = html;
+        } catch (error) {
+          listContainer.innerHTML =
+            '<div class="empty">Ошибка загрузки истории</div>';
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", loadHistory);
+    </script>
+  </body>
+</html>
